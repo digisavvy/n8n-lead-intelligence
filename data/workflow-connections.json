@@ -1,0 +1,413 @@
+{
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "id": "a30a4ce9-3979-4b5c-ad2c-eb223f864df9"
+    },
+    {
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "id": "a8b107fe-d110-4abb-8b44-d7728bd72304"
+    },
+    {
+      "name": "HTTP Request - Get Msg Details from Missive",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "feb23650-dbf5-42e8-9b90-7f90aedef1b6"
+    },
+    {
+      "name": "HTTP Request - Claude Analyze",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "92b46d01-9f4b-4a58-b96d-56b8420918fd"
+    },
+    {
+      "name": "Switch",
+      "type": "n8n-nodes-base.switch",
+      "id": "172d5649-dc0e-485f-a311-b2cfebe4a4c6"
+    },
+    {
+      "name": "HTTP Request - Critical Handling",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "62280112-021f-4070-86a8-a4aea70d4559"
+    },
+    {
+      "name": "HTTP Request - High Handling",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "28199c3a-c5b3-4dca-8e7f-7fd0ac3dd595"
+    },
+    {
+      "name": "Code1",
+      "type": "n8n-nodes-base.code",
+      "id": "041f0248-6720-4b3a-984f-51d02163bd76"
+    },
+    {
+      "name": "HTTP Request - Support",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "199cad9c-8f9d-41a9-8613-5290bdaa9076"
+    },
+    {
+      "name": "HTTP Request - Newsletter",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "698ebb3b-6b3f-47b9-8fcc-7a948312ad73"
+    },
+    {
+      "name": "HTTP Request - SPAM",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "c6dfeff0-eda5-47bf-979a-ffd012c85c42"
+    },
+    {
+      "name": "HTTP Request - Sales",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "cd09d5d6-139d-4855-9a9e-c6c7caf1f80e"
+    },
+    {
+      "name": "HTTP Request - Sales Draft Response",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "67bd3a35-45d6-48e1-9907-5bcc691beea9"
+    },
+    {
+      "name": "HTTP Request - Support Auto Drafts",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "47102c27-4311-4742-a0b6-358b6d4786a1"
+    },
+    {
+      "name": "HTTP Request - Refined Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "260a4b1a-2967-4ca2-bfad-d9d023601c4d"
+    },
+    {
+      "name": "Code - Parse",
+      "type": "n8n-nodes-base.code",
+      "id": "471bf3d1-a51b-44ca-b414-8b3f17b3cd55"
+    },
+    {
+      "name": "HTTP Request - Lead Research Note",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "6fff1a19-784d-444b-a384-090fb805fa7f"
+    },
+    {
+      "name": "HTTP Request - Internal Auto Drafts1",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "d1242742-8f77-4f72-85f7-bf8d7e39ffd6"
+    },
+    {
+      "name": "HTTP Request - Internal Post Note",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "79901353-0777-4ea9-84c6-dfce6f996bc2"
+    },
+    {
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "id": "b47d3bd5-073d-4ff7-ac67-4265e856f338"
+    },
+    {
+      "name": "Code - Format",
+      "type": "n8n-nodes-base.code",
+      "id": "abb07de1-b576-4767-b59b-b58c217dee0a"
+    },
+    {
+      "name": "HTTP - Brave News Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "1745e477-309b-4b12-a185-0dc04993cf66"
+    },
+    {
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "id": "4fb491bd-64b7-440c-90d2-3826da180308"
+    },
+    {
+      "name": "HTTP - Brave LinkedIn Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "77e01e3d-7067-49ad-857e-33b3181b7a8e"
+    },
+    {
+      "name": "Code - Aggregate Results",
+      "type": "n8n-nodes-base.code",
+      "id": "426b9f69-260d-488f-ab39-636fc62388b3"
+    },
+    {
+      "name": "Code - Build Claude Request",
+      "type": "n8n-nodes-base.code",
+      "id": "17ab9681-73dc-4127-99d9-2aff17247b20"
+    },
+    {
+      "name": "HTTP Request - Claude Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "id": "4d73cd05-3a26-4788-951c-fb1dbab2d66c"
+    },
+    {
+      "name": "Code - Smart Lead Scorer",
+      "type": "n8n-nodes-base.code",
+      "id": "enhanced-scorer-1755220840510"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Get Msg Details from Missive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Claude Analyze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Get Msg Details from Missive": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Claude Analyze": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - SPAM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - High Handling",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Critical Handling",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Internal Post Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Support": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Support Auto Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Sales": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Sales Draft Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Support Auto Drafts": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request - Sales Draft Response": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Brave News Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Lead Research Note": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Refined Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Internal Post Note": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Internal Auto Drafts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Lead Research Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Format": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Brave News Search": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Brave LinkedIn Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Brave LinkedIn Search": {
+      "main": [
+        [
+          {
+            "node": "Code - Aggregate Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Aggregate Results": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Claude Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build Claude Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Claude Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Claude Request": {
+      "main": [
+        [
+          {
+            "node": "Code - Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

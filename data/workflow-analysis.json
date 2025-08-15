@@ -1,0 +1,1299 @@
+{
+  "createdAt": "2025-07-30T13:46:49.518Z",
+  "updatedAt": "2025-08-13T23:25:33.000Z",
+  "id": "p993AyEGNl9tLj6Z",
+  "name": "Missive Email Automation",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "missive-emails",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        20
+      ],
+      "id": "a30a4ce9-3979-4b5c-ad2c-eb223f864df9",
+      "name": "Webhook",
+      "webhookId": "da89a34a-8744-4680-96f6-1a76a4be480e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6834c59-a1f3-49a2-bb73-caa979cae17e",
+              "name": "=claudeRequestBody",
+              "value": "={{\n  JSON.stringify({\n    model: \"claude-3-5-sonnet-20241022\",\n    max_tokens: 1000,\n    messages: [{\n      role: \"user\",\n      content: `Analyze this email using the classification rules below and return only valid JSON:\nFrom: ${$json.messages.from_field.name} <${$json.messages.from_field.address}>\nSubject: ${$json.messages.subject}\nBody: ${$json.messages.body}\n\nCLASSIFICATION RULES (CHECK IN THIS ORDER):\n\nTEST MESSAGES (Follow instructions in email body):\n- Subject line contains '[TEST n8n]'\n- For test messages: Parse the email body for the intended category and urgency\n- Use the category/urgency specified in the test email content\n- Set requires_response: false and suggested_action: 'Test message - no action needed'\n\nAUTOMATED/SERVICE NOTIFICATIONS (category: 'notification', urgency: 'low'):\n- \"Your service is inactive/suspended/expired\"\n- \"Account status update\"\n- \"Service renewal reminder\"\n- \"Your subscription will expire\"\n- \"Action required: verify your account\"\n- System-generated messages about service status\n- Automated billing notifications\n- Service downtime announcements\n- Platform update notifications\n- \"Do not reply to this email\" in body\n- Sender names like \"notifications@\", \"no-reply@\", \"system@\", \"automated@\"\n- Generic sign-offs like \"The [Company] Team\" or \"Customer Service\"\n\nNEWSLETTERS/MARKETING (category: 'newsletter', urgency: 'low'):\n- Newsletter format with multiple articles/sections\n- \"View in browser\" links\n- Bulk email footers\n- Marketing campaigns from known services\n- Product announcements from services we use\n- \"Unsubscribe\" links\n- Promotional content from legitimate services\n\nSPAM/COLD OUTREACH (category: 'spam', urgency: 'low'):\n- Lead generation services, SEO services, web design pitches\n- \"Grow your business\", \"10x your revenue\", \"guaranteed results\"\n- Mass email templates with generic greetings (\"Dear business owner\")\n- Excessive use of emojis in professional context\n- \"Limited time offer\", \"Act now\", \"Special promotion\"\n- Unsolicited vendor pitches from unknown senders\n- Link building services, guest post offers\n- Generic company names with numbers (Marketing123, SEOPro2024)\n- No specific reference to our actual business/services\n- Vague value propositions\n\nGENUINE BUSINESS INQUIRIES (category: 'sales_inquiry', urgency: 'high'):\nMUST HAVE MULTIPLE OF THESE:\n- Direct question about OUR (DigiSavvy's) specific services/products by name\n- Mentions specific project with budget/timeline\n- Personal introduction with company context\n- Specific use case or problem they need solved\n- References how they found us (referral, website, etc.)\n- Includes direct contact information (phone, LinkedIn)\n- Professional email domain (not gmail/yahoo for B2B)\n- Asks for meeting, demo, or quote\n- NO automated/system language\n- Personal, human-written tone\n- Specific to our industry/niche\n\nCUSTOMER SUPPORT (category: 'customer_support', urgency varies):\n- Existing customers with issues or questions\n- References previous purchases or specific interactions\n- Account-specific problems or questions\n- Mentions order numbers, account IDs, or specific products\n- Urgency: 'critical' if blocking their business operations\n- Urgency: 'high' if affecting their work significantly\n- Urgency: 'medium' for general questions\n\nINTERNAL/TEAM (category: 'internal', urgency varies):\n- From known team members or partners (check email domain)\n- Uses internal project names or terminology\n- Discusses ongoing projects or operations\n- From our company domain or known partner domains\n\nReturn JSON with:\n- urgency: 'critical'/'high'/'medium'/'low'\n- category: 'customer_support'/'sales_inquiry'/'internal'/'newsletter'/'notification'/'spam'\n- requires_response: true/false\n- suggested_action: specific action needed\n- draft_response: (if requires_response is true, draft a brief professional response. if sales_inquiry ask to set up a time to call and send our calendar link https://dgs.bio/book/30min-w-alex/ )\n- summary: 2-3 sentence summary\n- confidence_score: 0-100 (how confident in the categorization)\n- classification_reason: brief explanation of why this category was chosen`\n    }]\n  })\n}}",
+              "type": "string"
+            },
+            {
+              "id": "8603cce5-83f8-4750-9eb4-3a838c2745a4",
+              "name": "conversation_id",
+              "value": "={{ $json.messages.conversation.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        20
+      ],
+      "id": "a8b107fe-d110-4abb-8b44-d7728bd72304",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "=https://public.missiveapp.com/v1/messages/{{ $('Webhook').item.json.body.message.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        20
+      ],
+      "id": "feb23650-dbf5-42e8-9b90-7f90aedef1b6",
+      "name": "HTTP Request - Get Msg Details from Missive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.claudeRequestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        20
+      ],
+      "id": "92b46d01-9f4b-4a58-b96d-56b8420918fd",
+      "name": "HTTP Request - Claude Analyze",
+      "credentials": {
+        "anthropicApi": {
+          "id": "zUhNnvWOdUG3Pjhe",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "spam",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "49fb60b6-621f-4c1a-a7f7-31bf9625dcfc"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Spam"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "40022b14-c16b-42ec-af20-d06435e8eaeb",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "sales_inquiry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sales Inquiry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fb5b4d02-bc73-431c-a908-b6e2a356b3ed",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "customer_support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d00d1548-f1cf-432b-a45f-cdc7190606e9",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "newsletter",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Newsletter"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "89de8d85-9c5e-4be8-a7d9-ce86e81c7c41",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "High Urgency"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "513ccf1c-0647-4be8-8f65-12f47a121294",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Critical Urgency"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "62e97196-939e-4f46-823a-7a4f47e455ac",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "internal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Internal"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1200,
+        -60
+      ],
+      "id": "172d5649-dc0e-485f-a311-b2cfebe4a4c6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"text\": \"🚨 CRITICAL URGENCY\\n\\n{{ $json.summary }}\\n\\n⚡ Immediate attention required\",\n    \"notification\": {\n      \"title\": \"🚨 Critical Email Received\",\n      \"body\": \"Urgent: {{ $json.subject }}\"\n    },\n    \"conversation_color\": \"danger\",\n    \"add_shared_labels\": [\"2aa1220a-5a4d-49b7-b6ce-e76f119dbdc5\"],\n    \"add_to_inbox\": true,\n    \"close\": false\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        640
+      ],
+      "id": "62280112-021f-4070-86a8-a4aea70d4559",
+      "name": "HTTP Request - Critical Handling"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"⚠️ HIGH PRIORITY\",\n      \"body\": \"Immediate attention required\"\n    },\n    \"text\": \"🔴 HIGH PRIORITY\\n\\n{{ $json.summary }}\\n\\nAction Required: {{ $json.suggested_action }}\",\n    \"add_shared_labels\": [\"6e201336-b257-4404-9eed-650fef7e4251\"],\n    \"add_assignees\": [\"28c83968-6f61-4a77-81cf-42a123d2d70c\"],\n    \"add_to_inbox\": true\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        420
+      ],
+      "id": "28199c3a-c5b3-4dca-8e7f-7fd0ac3dd595",
+      "name": "HTTP Request - High Handling"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = [];\nfor (const item of $input.all()) {\n  const jsonContent = JSON.parse(item.json.content[0].text);\n  items.push({\n    json: jsonContent\n  });\n}\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        20
+      ],
+      "id": "041f0248-6720-4b3a-984f-51d02163bd76",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"Customer Support\",\n      \"body\": \"Urgency: {{ $json.urgency }}\"\n    },\n    \"text\": \"🚨 Customer Support Request\\n\\n{{ $json.summary }}\\n\\nAction: {{ $json.suggested_action }}\\n\\nUrgency: {{ $json.urgency }}\",\n    \"add_shared_labels\": [\"2aa1220a-5a4d-49b7-b6ce-e76f119dbdc5\"],\n    \"add_to_inbox\": true,\n    \"add_to_team_inbox\": true,\n    \"team\": \"5be65b85-cfa0-4f8e-a54d-59662ad8d97b\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        0
+      ],
+      "id": "199cad9c-8f9d-41a9-8613-5290bdaa9076",
+      "name": "HTTP Request - Support"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"Newsletter Processed\",\n      \"body\": \"Auto-archived: {{ $json.category }}\"\n    },\n    \"text\": \"📰 Auto-classified: Newsletter\\n\\n{{ $json.summary }}\\n\\n✅ Auto-archived\",\n    \"add_shared_labels\": [\"abce6dbc-c569-495e-a9f5-026bab2ca950\"],\n    \"close\": true,\n    \"add_to_inbox\": false,\n    \"reopen\": false\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        200
+      ],
+      "id": "698ebb3b-6b3f-47b9-8fcc-7a948312ad73",
+      "name": "HTTP Request - Newsletter"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"Spam Detected\",\n      \"body\": \"Auto-closed spam email\"\n    },\n    \"text\": \"🗑️ Auto-classified as Spam\",\n    \"add_shared_labels\": [\"8190ed8f-4a78-4809-8f05-17efd011d258\"],\n    \"close\": true,\n    \"add_to_inbox\": false,\n    \"reopen\": false\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        -520
+      ],
+      "id": "c6dfeff0-eda5-47bf-979a-ffd012c85c42",
+      "name": "HTTP Request - SPAM"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"Sales Inquiry\",\n      \"body\": \"New sales lead\"\n    },\n    \"text\": \"💼 Sales Inquiry\\n\\n{{ $json.summary }}\\n\\nRequires Response: {{ $json.requires_response }}\",\n    \"add_shared_labels\": [\"6e201336-b257-4404-9eed-650fef7e4251\"],\n    \"add_to_team_inbox\": true,\n    \"team\": \"b0d15ce5-0c87-4517-a7d6-07d97c3f3347\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        -240
+      ],
+      "id": "cd09d5d6-139d-4855-9a9e-c6c7caf1f80e",
+      "name": "HTTP Request - Sales"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/drafts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    drafts: {\n      conversation: $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id,\n      body: $('Switch').item.json.draft_response,\n      from_field: {\n        address: \"alex@digisavvy.com\"\n      }\n    }\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2140,
+        -240
+      ],
+      "id": "67bd3a35-45d6-48e1-9907-5bcc691beea9",
+      "name": "HTTP Request - Sales Draft Response"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/drafts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"drafts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"body\": \"{{ $json.draft_response }}\",\n    \"from_field\": {\n      \"address\": \"getsupport@digisavvy.com\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2120,
+        0
+      ],
+      "id": "47102c27-4311-4742-a0b6-358b6d4786a1",
+      "name": "HTTP Request - Support Auto Drafts",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/drafts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"drafts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"body\": \"{{ $json.enhanced_response }}\",\n    \"from_field\": {\n      \"address\": \"alex@digisavvy.com\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5220,
+        -240
+      ],
+      "id": "260a4b1a-2967-4ca2-bfad-d9d023601c4d",
+      "name": "HTTP Request - Refined Message"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the classification data from Switch\nconst classData = $('Switch').item.json;\n\n// Get the original email body HTML\nconst emailBody = $('HTTP Request - Get Msg Details from Missive').item.json.messages.body;\n\n// Extract form fields using regex\nconst extractField = (fieldName) => {\n  const regex = new RegExp(`<strong>${fieldName}</strong>.*?<td>\\\\s*<font[^>]*>([^<]+)</font>`, 's');\n  const match = emailBody.match(regex);\n  return match ? match[1].trim() : '';\n};\n\n// Extract email with special handling\nconst emailMatch = emailBody.match(/mailto:([^\"]+)\"/);\nconst contactEmail = emailMatch ? emailMatch[1] : '';\n\n// Extract website URL\nconst websiteMatch = emailBody.match(/https:\\/\\/([^\"<]+)/);\nconst website = websiteMatch ? websiteMatch[1].split('/')[0] : '';\n\n// Extract project details (the long text)\nconst projectMatch = emailBody.match(/<strong>Tell Us About Your Project<\\/strong>[\\s\\S]*?<font[^>]*>([\\s\\S]*?)<\\/font>/);\nconst projectDetails = projectMatch ? projectMatch[1].replace(/<br>/g, '\\n').trim() : '';\n\nreturn [{\n  json: {\n    // Original data\n    email_from_name: $('HTTP Request - Get Msg Details from Missive').item.json.messages.from_field.name,\n    email_from_address: $('HTTP Request - Get Msg Details from Missive').item.json.messages.from_field.address,\n    email_subject: $('HTTP Request - Get Msg Details from Missive').item.json.messages.subject,\n    \n    // Classification data\n    category: classData.category,\n    summary: classData.summary,\n    draft_response: classData.draft_response,\n    urgency: classData.urgency,\n    \n    // Extracted form data\n    first_name: extractField('First Name'),\n    last_name: extractField('Last Name'),\n    contact_email: contactEmail,\n    company: extractField('Company'),\n    website: website,\n    budget: extractField('Your Budget Allocation'),\n    industry: extractField('Your Industry'),\n    project_details: projectDetails\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        -240
+      ],
+      "id": "471bf3d1-a51b-44ca-b414-8b3f17b3cd55",
+      "name": "Code - Parse"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"posts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"organization\": \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n    \"notification\": {\n      \"title\": \"Lead Research Complete\",\n      \"body\": \"Research for {{ $('Code - Parse').item.json.company }}\"\n    },\n    \"text\": \"🔍 **LEAD RESEARCH REPORT**\\n\\n**Company:** {{ $('Code - Parse').item.json.company }}\\n**Contact:** {{ $('Code - Parse').item.json.first_name }} {{ $('Code - Parse').item.json.last_name }}\\n**Budget:** {{ $('Code - Parse').item.json.budget }}\\n**Opportunity Score:** {{ $json.opportunity_score || 'Pending' }}\\n\\n📊 **Company Analysis:**\\n{{ $json.company_analysis || 'Analysis in progress' }}\\n\\n💰 **Budget Strategy:**\\n{{ $json.budget_strategy || 'Strategy being developed' }}\\n\\n🎯 **Win Strategy:**\\n{{ $json.win_strategy || 'Determining approach' }}\\n\\n📝 **Internal Notes:**\\n{{ $json.internal_notes || 'No additional notes' }}\",\n    \"username\": \"AI Research Assistant\",\n    \"add_shared_labels\": [\"6e201336-b257-4404-9eed-650fef7e4251\"],\n    \"add_to_team_inbox\": true,\n    \"team\": \"b0d15ce5-0c87-4517-a7d6-07d97c3f3347\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4940,
+        -240
+      ],
+      "id": "6fff1a19-784d-444b-a384-090fb805fa7f",
+      "name": "HTTP Request - Lead Research Note",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/drafts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"drafts\": {\n    \"conversation\": \"{{ $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id }}\",\n    \"body\": \"{{ $json.draft_response }}\",\n    \"from_field\": {\n      \"address\": \"getsupport@digisavvy.com\"\n    }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        900
+      ],
+      "id": "d1242742-8f77-4f72-85f7-bf8d7e39ffd6",
+      "name": "HTTP Request - Internal Auto Drafts1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://public.missiveapp.com/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer missive_pat-rHh9Bm3UQl2q_o5WXI22HijIOWhvYUp3gc9CoSPS1wyEUxY0t4UM9tcLcFXkyyEj2krOTA"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    posts: {\n      conversation: $('HTTP Request - Get Msg Details from Missive').item.json.messages.conversation.id,\n      organization: \"1b366589-3e46-45c0-b801-ce20de1bb066\",\n      notification: {\n        title: \"Internal Message\",\n        body: \"Team/Partner Communication\"\n      },\n      text: \"👥 **Internal Communication**\\n\\n**Summary:**\\n\" + $json.summary + \"\\n\\n**Action Needed:**\\n\" + $json.suggested_action + \"\\n\\n**Urgency:** \" + $json.urgency + \"\\n\\n---\\n**Suggested Response:**\\n\" + $json.draft_response,\n      add_shared_labels: [\"6e201336-b257-4404-9eed-650fef7e4251\"],\n      assign_to: [\"28c83968-6f61-4a77-81cf-42a123d2d70c\"],\n      add_to_inbox: true,\n      close: false,\n      reopen: true\n    }\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1880,
+        900
+      ],
+      "id": "79901353-0777-4ea9-84c6-dfce6f996bc2",
+      "name": "HTTP Request - Internal Post Note"
+    },
+    {
+      "parameters": {
+        "fromEmail": "research@digisavvy.com",
+        "toEmail": "alex@digisavvy.com",
+        "subject": "=Lead Research -  {{ $('Code - Parse').item.json.company }}",
+        "html": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px;\">\n  <h2 style=\"color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;\">\n    🎯 Lead Intelligence Report\n  </h2>\n  \n  <div style=\"background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;\">\n    <h3 style=\"color: #27ae60; margin-top: 0;\">Lead Score: {{ $json.leadScore }}</h3>\n  </div>\n  \n  <h3 style=\"color: #34495e;\">Contact Details</h3>\n  <table style=\"width: 100%; border-collapse: collapse;\">\n    <tr>\n      <td style=\"padding: 8px 0; width: 30%;\"><strong>Company:</strong></td>\n      <td>{{ $json.company }}</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 0;\"><strong>Contact:</strong></td>\n      <td>{{ $json.firstName }} {{ $json.lastName }}</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 0;\"><strong>Email:</strong></td>\n      <td><a href=\"mailto:{{ $json.email }}\">{{ $json.email }}</a></td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 0;\"><strong>Budget:</strong></td>\n      <td style=\"color: #27ae60; font-weight: bold;\">{{ $json.budget }}</td>\n    </tr>\n    <tr>\n      <td style=\"padding: 8px 0;\"><strong>Industry:</strong></td>\n      <td>{{ $json.industry }}</td>\n    </tr>\n  </table>\n  \n  <h3 style=\"color: #34495e; margin-top: 25px;\">Research Findings</h3>\n  <ul style=\"line-height: 1.8;\">\n    <li><strong>News Articles Found:</strong> {{ $json.newsCount }}</li>\n    <li><strong>LinkedIn Profile:</strong> {{ $json.hasLinkedIn }}</li>\n    <li><strong>Latest News:</strong> {{ $json.latestNews }}</li>\n  </ul>\n  \n  <h3 style=\"color: #34495e;\">Key Insights from AI Analysis</h3>\n  <div style=\"background: #fff; border-left: 4px solid #3498db; padding: 15px; margin: 15px 0;\">\n    {{ $json.keyInsights }}\n  </div>\n  \n  <h3 style=\"color: #34495e;\">Recommended Sales Approach</h3>\n  <div style=\"background: #e8f8f5; border-left: 4px solid #27ae60; padding: 15px; margin: 15px 0;\">\n    {{ $json.recommendedApproach }}\n  </div>\n  \n  <h3 style=\"color: #34495e;\">AI-Generated Email Draft</h3>\n  <div style=\"background: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin: 15px 0; white-space: pre-wrap;\">{{ $json.emailDraft }}</div>\n  \n  <div style=\"margin-top: 30px; padding: 20px; background: #fff3cd; border-radius: 8px;\">\n    <h4 style=\"margin-top: 0;\">Quick Actions:</h4>\n    <p>\n      • <a href=\"mailto:{{ $json.email }}?subject=Re:%20Your%20inquiry%20about%20our%20services&body={{ encodeURIComponent($json.emailDraft) }}\" style=\"color: #3498db;\">Send Email Response</a><br>\n      • <a href=\"https://dgs.bio/book/30min-w-alex/\" style=\"color: #3498db;\">Book Calendar Link</a><br>\n      • <a href=\"https://www.google.com/search?q={{ encodeURIComponent($json.company) }}%20{{ encodeURIComponent($json.firstName) }}%20{{ encodeURIComponent($json.lastName) }}\" style=\"color: #3498db;\">Google Search Lead</a>\n    </p>\n  </div>\n  \n  <hr style=\"border: none; border-top: 1px solid #ecf0f1; margin: 30px 0;\">\n  \n  <p style=\"color: #7f8c8d; font-size: 12px;\">\n    Generated: {{ new Date().toLocaleString() }}<br>\n    Source: Website Intake Form → AI Analysis Pipeline\n  </p>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4660,
+        -240
+      ],
+      "id": "b47d3bd5-073d-4ff7-ac67-4265e856f338",
+      "name": "Send Email",
+      "webhookId": "e0ac4e50-c953-4521-a21f-c5ede27c5e35",
+      "credentials": {
+        "smtp": {
+          "id": "vwLsNyQUgKgs354M",
+          "name": "postmark smtp digisavvy.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get inputs\nconst buildData = $node[\"Code - Build Claude Request\"].json;\nconst claudeResponse = $input.first().json;\n\n// Parse Claude's response\nlet analysis = {};\nlet claudeText = \"\";\n\n// Get Claude's text response\nif (claudeResponse && claudeResponse.content && claudeResponse.content[0]) {\n  claudeText = claudeResponse.content[0].text;\n  \n  try {\n    // Clean the text before parsing - remove problematic characters\n    const cleanedText = claudeText\n      .replace(/[\\r\\n\\t]/g, ' ')  // Replace newlines and tabs with spaces\n      .replace(/\\s+/g, ' ')        // Replace multiple spaces with single space\n      .trim();\n    \n    analysis = JSON.parse(cleanedText);\n  } catch (e) {\n    // If cleaning didn't work, try to extract values manually\n    try {\n      analysis = {\n        lead_score: claudeText.match(/\"lead_score\":\\s*\"([^\"]+)\"/)?.[1] || \"WARM\",\n        key_insights: claudeText.match(/\"key_insights\":\\s*\\[([^\\]]+)\\]/)?.[1] || \"Analysis available\",\n        approach: claudeText.match(/\"approach\":\\s*\"([^\"]+)\"/)?.[1] || \"Schedule call immediately\",\n        email_draft: claudeText.match(/\"email_draft\":\\s*\"([^\"]+)\"/)?.[1] || \"Draft available\"\n      };\n      \n      // Clean up the insights if it's an array string\n      if (analysis.key_insights.includes('\"')) {\n        const insights = analysis.key_insights.match(/\"([^\"]+)\"/g) || [];\n        analysis.key_insights = insights.map(i => i.replace(/\"/g, '')).join('; ');\n      }\n    } catch (fallbackError) {\n      // Last resort - just use what we can see\n      analysis = {\n        lead_score: \"WARM\",\n        key_insights: \"Multi-service inquiry with appropriate budget range\",\n        approach: \"Fast follow-up recommended\",\n        email_draft: \"Available\"\n      };\n    }\n  }\n} else {\n  analysis = {\n    lead_score: \"ERROR\",\n    key_insights: \"No Claude response\",\n    approach: \"Check workflow\"\n  };\n}\n\nreturn [{\n  json: {\n    // Lead info\n    company: buildData.lead.company || \"Unknown\",\n    firstName: buildData.lead.first_name || \"Unknown\",\n    lastName: buildData.lead.last_name || \"Unknown\",\n    email: buildData.lead.email || \"No email\",\n    budget: buildData.lead.budget || \"Not specified\",\n    industry: buildData.lead.industry || \"Not specified\",\n    \n    // Claude's analysis - now properly extracted\n    leadScore: analysis.lead_score,\n    keyInsights: analysis.key_insights,\n    recommendedApproach: analysis.approach,\n    emailDraft: analysis.email_draft || \"\",\n    \n    // Research\n    newsCount: buildData.research.company_news.length,\n    hasLinkedIn: buildData.research.hasActualLinkedIn ? \"✓ Found\" : \"✗ Not found\",\n    latestNews: (buildData.research.company_news[0]?.title || \"No news\").substring(0, 80)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4300,
+        -240
+      ],
+      "id": "abb07de1-b576-4767-b59b-b58c217dee0a",
+      "name": "Code - Format"
+    },
+    {
+      "parameters": {
+        "url": "https://api.search.brave.com/res/v1/web/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.company }} news funding partnerships {{new Date().getFullYear() - 1}} {{new Date().getFullYear()}}"
+            },
+            {
+              "name": "count",
+              "value": "=10"
+            },
+            {
+              "name": "country",
+              "value": "US"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Subscription-Token",
+              "value": "BSAEqPwn5tsOikaFkLg-84DoOokpw8Y"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2540,
+        -240
+      ],
+      "id": "1745e477-309b-4b12-a185-0dc04993cf66",
+      "name": "HTTP - Brave News Search",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vQmBbDnqyoIVAZUM",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2760,
+        -240
+      ],
+      "id": "4fb491bd-64b7-440c-90d2-3826da180308",
+      "name": "Wait",
+      "webhookId": "9ce2d0a6-7c88-454d-bbc1-a6df3785ec09"
+    },
+    {
+      "parameters": {
+        "url": "https://api.search.brave.com/res/v1/web/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.first_name }} {{ $json.last_name }} {{ $json.company }} site:linkedin.com"
+            },
+            {
+              "name": "count",
+              "value": "=5"
+            },
+            {
+              "name": "country",
+              "value": "US"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Subscription-Token",
+              "value": "BSAEqPwn5tsOikaFkLg-84DoOokpw8Y"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2960,
+        -240
+      ],
+      "id": "77e01e3d-7067-49ad-857e-33b3181b7a8e",
+      "name": "HTTP - Brave LinkedIn Search",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vQmBbDnqyoIVAZUM",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// It comes from Code - Parse through the search nodes\n// Get the lead data directly from Code - Parse node\nconst leadData = $node[\"Code - Parse\"].json;\n\n// Get search results from the search nodes\nconst newsSearch = $node[\"HTTP - Brave News Search\"].json;\nconst linkedinSearch = $node[\"HTTP - Brave LinkedIn Search\"].json;\n\n// Now leadData contains all your fields:\n// leadData.first_name = \"Steve\"\n// leadData.last_name = \"Zehngut\"\n// leadData.contact_email = \"alexjvas@gmail.com\"\n// leadData.company = \"Zeek\"\n// etc.\n\n// Debug to see what we're getting\nconsole.log(\"Lead Data from input:\", leadData);\nconsole.log(\"News search has data:\", !!newsSearch.web?.results);\nconsole.log(\"LinkedIn search has data:\", !!linkedinSearch.web?.results);\n\n// Extract relevant information from search results\nconst newsResults = newsSearch.web?.results?.slice(0, 3).map(result => ({\n  title: result.title || '',\n  url: result.url || '',\n  description: (result.description || '').replace(/<[^>]*>/g, '') // Remove HTML tags\n})) || [];\n\nconst linkedinResults = linkedinSearch.web?.results?.slice(0, 2).map(result => ({\n  title: result.title || '',\n  url: result.url || '',\n  description: (result.description || '').replace(/<[^>]*>/g, '')\n})) || [];\n\n// Check if we found actual LinkedIn profiles (not login pages)\nconst hasActualLinkedIn = linkedinResults.some(r => \n  r.url?.includes('linkedin.com/in/') || \n  r.url?.includes('linkedin.com/pub/')\n);\n\n// Create structured output for Claude\nconst researchData = {\n  lead: {\n    first_name: leadData.first_name || 'Unknown',\n    last_name: leadData.last_name || 'Unknown',\n    email: leadData.contact_email || leadData.email || 'No email',\n    company: leadData.company || 'Unknown company',\n    website: leadData.website || '',\n    budget: leadData.budget || 'Not specified',\n    industry: leadData.industry || 'Unknown',\n    project_details: leadData.project_details || 'No details provided',\n    urgency: leadData.urgency || 'medium',\n    summary: leadData.summary || ''\n  },\n  research: {\n    company_news: newsResults,\n    linkedin_profiles: linkedinResults,\n    hasActualLinkedIn: hasActualLinkedIn,\n    foundLoginPagesOnly: linkedinResults.some(r => r.url?.includes('/login')),\n    totalResults: newsResults.length + linkedinResults.length\n  }\n};\n\nreturn [{\n  json: researchData\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3180,
+        -240
+      ],
+      "id": "426b9f69-260d-488f-ab39-636fc62388b3",
+      "name": "Code - Aggregate Results"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the data from the previous node\nconst data = $input.first().json;\nconst lead = data.lead;\nconst research = data.research;\n\n// Build the Claude request body\nconst claudeRequest = {\n  model: \"claude-3-5-sonnet-20241022\",\n  max_tokens: 2000,\n  messages: [{\n    role: \"user\",\n    content: `Analyze this sales lead and provide actionable insights.\n\nLEAD DETAILS:\nName: ${lead.first_name} ${lead.last_name}\nEmail: ${lead.email}\nCompany: ${lead.company}\nIndustry: ${lead.industry}\nBudget: ${lead.budget}\nRequirements: ${(lead.project_details || \"\").substring(0, 500)}\n\nRESEARCH DATA:\nCompany News Found: ${research.company_news.length} articles\nLinkedIn Results: ${research.hasActualLinkedIn ? \"Profile found\" : \"No profile found\"}\n\nProvide a brief analysis with:\n1. Lead score (HOT/WARM/COLD)\n2. Key opportunity insights\n3. Recommended approach\n4. Personalized email response\n\nFormat as JSON with these fields: lead_score, key_insights, approach, email_draft`\n  }]\n};\n\nreturn [{\n  json: {\n    requestBody: JSON.stringify(claudeRequest),\n    // Also pass through the original data\n    lead: lead,\n    research: research\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3580,
+        -240
+      ],
+      "id": "17ab9681-73dc-4127-99d9-2aff17247b20",
+      "name": "Code - Build Claude Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3940,
+        -360
+      ],
+      "id": "4d73cd05-3a26-4788-951c-fb1dbab2d66c",
+      "name": "HTTP Request - Claude Request",
+      "credentials": {
+        "anthropicApi": {
+          "id": "zUhNnvWOdUG3Pjhe",
+          "name": "Anthropic account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Get Msg Details from Missive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Claude Analyze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Get Msg Details from Missive": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Claude Analyze": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - SPAM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Newsletter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - High Handling",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Critical Handling",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request - Internal Post Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Support": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Support Auto Drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Sales": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Sales Draft Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Support Auto Drafts": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request - Sales Draft Response": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Brave News Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Lead Research Note": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Refined Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Internal Post Note": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Internal Auto Drafts1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Lead Research Note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Format": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Brave News Search": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Brave LinkedIn Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Brave LinkedIn Search": {
+      "main": [
+        [
+          {
+            "node": "Code - Aggregate Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Aggregate Results": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Claude Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build Claude Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Claude Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Claude Request": {
+      "main": [
+        [
+          {
+            "node": "Code - Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {
+    "Code - Parse": [
+      {
+        "json": {
+          "email_from_name": "DigiSavvy Website",
+          "email_from_address": "no-reply@digisavvy.com",
+          "email_subject": "New submission from Intake Form - Landing Page Lead",
+          "category": "sales_inquiry",
+          "summary": "Steve Zehngut from Zeek submitted a detailed inquiry about website development, ActiveCampaign, and Webflow consulting services. They have a budget under $15k and need help with email marketing strategy, CRM implementation, and website redesign. The inquiry came through the main website's intake form with complete contact details and project requirements.",
+          "draft_response": "Hi Steve,\n\nThank you for reaching out about upgrading Zeek's digital presence. I'd love to discuss your needs around email marketing, CRM implementation, and website development. Let's schedule a 30-minute consultation to explore how we can help modernize your approach.\n\nYou can book a time directly on my calendar here: https://dgs.bio/book/30min-w-alex/\n\nLooking forward to speaking with you,\nAlex",
+          "urgency": "high",
+          "first_name": "Steve",
+          "last_name": "Zehngut",
+          "contact_email": "alexjvas@gmail.com",
+          "company": "Zeek",
+          "website": "crm.digisavvy.com",
+          "budget": "Less Than $15,000",
+          "industry": "Consulting / Coaching",
+          "project_details": "Hi there,\n\nI’m reaching out because we at Zeek are looking to upgrade our digital presence and marketing capabilities. We’re interested in discussing:\n\n\t1.\tEmail marketing strategy and tools \t2.\tCRM system implementation \t3.\tNew website design and development\n\nWould love to schedule a call to explore how we can modernize our approach.\n\nBest regards, Steve Zehngut Marketing Director FairPlay Industries"
+        }
+      }
+    ],
+    "Code - Build Claude Request": [
+      {
+        "json": {
+          "requestBody": "{\"model\":\"claude-3-5-sonnet-20241022\",\"max_tokens\":2000,\"messages\":[{\"role\":\"user\",\"content\":\"Analyze this sales lead and provide actionable insights.\\n\\nLEAD DETAILS:\\nName: Patrick Cadic\\nEmail: pmdf@fairplay.ai\\nCompany: FairPlay\\nIndustry: Professional Services\\nBudget: $20,000 — $50,000\\nRequirements: I am writing to request a comprehensive quote for the following professional services:\\n\\n\\t1.\\tCRM Implementation and Configuration \\t2.\\tActiveCampaign Consulting \\t3.\\tWebsite Design and Development\\n\\nPlease provide a detailed proposal outlining your approach, estimated timeline, and pricing for these services.\\n\\nI look forward to your prompt response.\\n\\nBest regards, Patrick Cadic Founder, FairPlay\\n\\nRESEARCH DATA:\\nCompany News Found: 3 articles\\nLinkedIn Results: No profile found\\n\\nProvide a brief analysis with:\\n1. Lead score (HOT/WARM/COLD)\\n2. Key opportunity insights\\n3. Recommended approach\\n4. Personalized email response\\n\\nFormat as JSON with these fields: lead_score, key_insights, approach, email_draft\"}]}",
+          "lead": {
+            "first_name": "Patrick",
+            "last_name": "Cadic",
+            "email": "pmdf@fairplay.ai",
+            "company": "FairPlay",
+            "website": "crm.digisavvy.com",
+            "budget": "$20,000 — $50,000",
+            "industry": "Professional Services",
+            "project_details": "I am writing to request a comprehensive quote for the following professional services:\n\n\t1.\tCRM Implementation and Configuration \t2.\tActiveCampaign Consulting \t3.\tWebsite Design and Development\n\nPlease provide a detailed proposal outlining your approach, estimated timeline, and pricing for these services.\n\nI look forward to your prompt response.\n\nBest regards, Patrick Cadic Founder, FairPlay",
+            "urgency": "high",
+            "summary": "Professional services inquiry from Patrick Cadic of FairPlay requesting quote for CRM implementation, ActiveCampaign consulting, and website development. Budget range is $20,000-$50,000. Submitted through official intake form with complete business contact information."
+          },
+          "research": {
+            "company_news": [
+              {
+                "title": "FairPlay Triples Revenue and Client Base, Announces $10M Investment by JPMorganChase, Infinity Ventures and Nyca Partners",
+                "url": "https://www.prweb.com/releases/fairplay-triples-revenue-and-client-base-announces-10m-investment-by-jpmorganchase-infinity-ventures-and-nyca-partners-302387424.html",
+                "description": "JPMorganChase&#x27;s Impact Finance &amp; Advisory team invested in FairPlay, seeing the significant opportunities for FairPlay&#x27;s approach, leadership, and vision as financial institutions rapidly adopt AI at scale."
+              },
+              {
+                "title": "FairPlay Sports Media Forges Strategic Partnership with The Sporting News",
+                "url": "https://hipther.com/gaming-and-entertainment-europe/2025/07/30/96425/fairplay-sports-media-forges-strategic-partnership-with-the-sporting-news/",
+                "description": "Reading Time: 2 minutes Collaboration to integrate FairPlay’s AI and betting technology to deliver readers a richer engagement experience and enhanced access to betting opportunities FairPlay Sports Media, the fan and AI-powered global sports media network, has announced a landmark strategic ..."
+              },
+              {
+                "title": "Fairplay - 2025 Funding Rounds & List of Investors - Tracxn",
+                "url": "https://tracxn.com/d/companies/fairplay/__3Xa22YSgcrq5qMN5Wfcz6MFcMovWMtAZy2ie2_X3oJU/funding-and-investors",
+                "description": "Fairplay has raised a total funding of $15M over 4 rounds from 13 investors. Investors include QED Investors, Elevar Equity and 11 others. Their latest funding round was of $35M on Nov 13, 2024 ."
+              }
+            ],
+            "linkedin_profiles": [
+              {
+                "title": "LinkedIn Login, Sign in | LinkedIn",
+                "url": "https://www.linkedin.com/login/",
+                "description": "Login to LinkedIn to keep in touch with people you know, share ideas, and build your career."
+              },
+              {
+                "title": "LinkedIn India: Log In or Sign Up",
+                "url": "https://in.linkedin.com/",
+                "description": "By clicking Continue to join or sign in, you agree to LinkedIn’s User Agreement, Privacy Policy, and Cookie Policy. ... We’re unlocking community knowledge in a new way."
+              }
+            ],
+            "hasActualLinkedIn": false,
+            "foundLoginPagesOnly": true,
+            "totalResults": 5
+          }
+        }
+      }
+    ]
+  },
+  "versionId": "d3d68b6b-3bca-4b2d-9071-13dd3f0d7732",
+  "triggerCount": 1,
+  "shared": [
+    {
+      "createdAt": "2025-07-30T13:46:49.524Z",
+      "updatedAt": "2025-07-30T13:46:49.524Z",
+      "role": "workflow:owner",
+      "workflowId": "p993AyEGNl9tLj6Z",
+      "projectId": "Gf8gIkI5TCPmw8gZ",
+      "project": {
+        "createdAt": "2025-01-05T22:31:58.879Z",
+        "updatedAt": "2025-01-05T22:34:45.334Z",
+        "id": "Gf8gIkI5TCPmw8gZ",
+        "name": "Alex Vasquez <accounts@digisavvy.com>",
+        "type": "personal",
+        "icon": null,
+        "projectRelations": [
+          {
+            "createdAt": "2025-01-05T22:31:58.880Z",
+            "updatedAt": "2025-01-05T22:31:58.880Z",
+            "role": "project:personalOwner",
+            "userId": "9f4954e5-03a1-44dd-a8e9-fbaa608f9df4",
+            "projectId": "Gf8gIkI5TCPmw8gZ",
+            "user": {
+              "createdAt": "2025-01-05T22:31:58.468Z",
+              "updatedAt": "2025-07-30T00:43:46.069Z",
+              "id": "9f4954e5-03a1-44dd-a8e9-fbaa608f9df4",
+              "email": "accounts@digisavvy.com",
+              "firstName": "Alex",
+              "lastName": "Vasquez",
+              "personalizationAnswers": {
+                "version": "v4",
+                "personalization_survey_submitted_at": "2025-01-05T22:35:04.802Z",
+                "personalization_survey_n8n_version": "1.72.1",
+                "companySize": "<20",
+                "companyType": "digital-agency",
+                "role": "business-owner",
+                "reportedSource": "google"
+              },
+              "settings": {
+                "userActivated": true,
+                "firstSuccessfulWorkflowId": "pehWDJYjX47dfRNL",
+                "userActivatedAt": 1736744132151,
+                "npsSurvey": {
+                  "responded": true,
+                  "lastShownAt": 1753836222734
+                },
+                "easyAIWorkflowOnboarded": true
+              },
+              "role": "global:owner",
+              "disabled": false,
+              "mfaEnabled": false,
+              "isPending": false,
+              "isOwner": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "tags": []
+}
